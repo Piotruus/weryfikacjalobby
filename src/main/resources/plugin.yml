@@ -1,0 +1,15 @@
+name: Weryfikacja
+version: ${project.version}
+main: pl.weryfikacja.WeryfikacjaPlugin
+api-version: "1.21"
+description: Weryfikacja graczy na lobby (ruch + mysz)
+commands:
+  weryfikacja:
+    description: Komendy pluginu Weryfikacja
+    usage: /weryfikacja <reload|verify <gracz>>
+    permission: weryfikacja.admin
+permissions:
+  weryfikacja.admin:
+    default: op
+  weryfikacja.bypass:
+    default: false

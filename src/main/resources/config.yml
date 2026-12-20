@@ -1,0 +1,26 @@
+# Ile razy trzeba nacisnac W/A/S/D i ile razy poruszyc mysza
+required-move: 5
+required-mouse: 5
+
+# Minimalna zmiana obrotu (w stopniach) na zaliczenie ruchu myszy
+min-mouse-degrees: 8.0
+# Minimalny odstep (ms) miedzy kolejnymi zaliczeniami - blokuje proste boty
+cooldown-ms: 120
+
+# Po ilu sekundach nieweryfikowany gracz zostaje wyrzucony (0 = nigdy)
+timeout-seconds: 30
+
+# Czy pozwalac na komendy / czat przed weryfikacja
+block-chat: true
+block-commands: true
+
+messages:
+  actionbar: "&7Weryfikacja: &fruch {move}/{req_move} &8| &fmysz {mouse}/{req_mouse}"
+  verified-actionbar: "&aZweryfikowano!"
+  verified-chat: "&aWeryfikacja zakonczona pomyslnie. Milej gry!"
+  kick: "&cNie przeszedles weryfikacji w wyznaczonym czasie."
+  blocked: "&cNajpierw przejdz weryfikacje (porusz sie i rozejrzyj myszka)."
+  reloaded: "&aPrzeladowano konfiguracje."
+  no-permission: "&cBrak uprawnien."
+  verified-by-admin: "&aGracz {player} zostal zweryfikowany."
+  player-not-found: "&cNie znaleziono gracza."
