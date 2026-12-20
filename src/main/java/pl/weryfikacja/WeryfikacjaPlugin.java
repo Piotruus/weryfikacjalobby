@@ -9,14 +9,22 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.hanging.HangingBreakByEntityEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.vehicle.VehicleEnterEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -82,6 +90,7 @@ public class WeryfikacjaPlugin extends JavaPlugin implements Listener {
         s.fwd = in.isForward(); s.back = in.isBackward();
         s.left = in.isLeft(); s.right = in.isRight();
         pending.put(p.getUniqueId(), s);
+        p.closeInventory();
     }
 
     private void verify(Player p) {
@@ -195,7 +204,7 @@ public class WeryfikacjaPlugin extends JavaPlugin implements Listener {
         p.sendMessage(msg("blocked"));
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onChat(io.papermc.paper.event.player.AsyncChatEvent e) {
         if (blockChat && isPending(e.getPlayer())) {
             e.setCancelled(true);
@@ -203,7 +212,7 @@ public class WeryfikacjaPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onCommand(PlayerCommandPreprocessEvent e) {
         if (blockCommands && isPending(e.getPlayer())) {
             e.setCancelled(true);
@@ -211,44 +220,134 @@ public class WeryfikacjaPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onInteract(PlayerInteractEvent e) {
-        if (isPending(e.getPlayer())) e.setCancelled(true);
+        if (isPending(e.getPlayer())) {
+            e.setUseInteractedBlock(Event.Result.DENY);
+            e.setUseItemInHand(Event.Result.DENY);
+            e.setCancelled(true);
+        }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onInteractEntity(PlayerInteractEntityEvent e) {
         if (isPending(e.getPlayer())) e.setCancelled(true);
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onBreak(BlockBreakEvent e) {
         if (isPending(e.getPlayer())) e.setCancelled(true);
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlace(BlockPlaceEvent e) {
         if (isPending(e.getPlayer())) e.setCancelled(true);
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onDrop(PlayerDropItemEvent e) {
         if (isPending(e.getPlayer())) e.setCancelled(true);
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onInvClick(InventoryClickEvent e) {
         if (e.getWhoClicked() instanceof Player p && isPending(p)) e.setCancelled(true);
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onDamaged(EntityDamageEvent e) {
         if (e.getEntity() instanceof Player p && isPending(p)) e.setCancelled(true);
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onDamageOthers(EntityDamageByEntityEvent e) {
         if (e.getDamager() instanceof Player p && isPending(p)) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPickup(EntityPickupItemEvent e) {
+        if (e.getEntity() instanceof Player p && isPending(p)) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onHunger(FoodLevelChangeEvent e) {
+        if (e.getEntity() instanceof Player p && isPending(p)) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onInvOpen(InventoryOpenEvent e) {
+        if (e.getPlayer() instanceof Player p && isPending(p)) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onHeld(PlayerItemHeldEvent e) {
+        if (isPending(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onSwap(PlayerSwapHandItemsEvent e) {
+        if (isPending(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onConsume(PlayerItemConsumeEvent e) {
+        if (isPending(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onBucketEmpty(PlayerBucketEmptyEvent e) {
+        if (isPending(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onBucketFill(PlayerBucketFillEvent e) {
+        if (isPending(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onFish(PlayerFishEvent e) {
+        if (isPending(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onArmorStand(PlayerArmorStandManipulateEvent e) {
+        if (isPending(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onBed(PlayerBedEnterEvent e) {
+        if (isPending(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onInvDrag(InventoryDragEvent e) {
+        if (e.getWhoClicked() instanceof Player p && isPending(p)) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onHangingBreak(HangingBreakByEntityEvent e) {
+        if (e.getRemover() instanceof Player p && isPending(p)) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onVehicle(VehicleEnterEvent e) {
+        if (e.getEntered() instanceof Player p && isPending(p)) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onProjectile(ProjectileLaunchEvent e) {
+        if (e.getEntity().getShooter() instanceof Player p && isPending(p)) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onEditBook(PlayerEditBookEvent e) {
+        if (isPending(e.getPlayer())) e.setCancelled(true);
+    }
+
+    // ukryj liste komend (tab-complete) przed weryfikacja
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onCommandSend(PlayerCommandSendEvent e) {
+        if (isPending(e.getPlayer())) e.getCommands().clear();
     }
 
     // ---------- komenda ----------
